@@ -20,6 +20,8 @@ export type PermissionKey =
   | 'enrollments:write'
   | 'finance:read'
   | 'finance:write'
+  | 'grades:read'
+  | 'grades:write'
 
 export type CurrentUser = {
   id: string

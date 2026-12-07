@@ -4,6 +4,7 @@ import {
   date,
   integer,
   jsonb,
+  numeric,
   pgTable,
   primaryKey,
   text,
@@ -352,6 +353,28 @@ export const payments = pgTable('payments', {
   receivedBy: text('received_by'),
   ...timestamps,
 })
+
+export const grades = pgTable(
+  'grades',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    enrollmentId: uuid('enrollment_id')
+      .notNull()
+      .references(() => enrollments.id, { onDelete: 'restrict' }),
+    curriculumSubjectId: uuid('curriculum_subject_id')
+      .notNull()
+      .references(() => curriculumSubjects.id, { onDelete: 'restrict' }),
+    value: numeric('value', { precision: 4, scale: 1 }).notNull(),
+    recordedBy: text('recorded_by'),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex('grades_enrollment_subject_unique').on(
+      table.enrollmentId,
+      table.curriculumSubjectId,
+    ),
+  ],
+)
 
 export const paymentAllocations = pgTable('payment_allocations', {
   id: uuid('id').primaryKey().defaultRandom(),

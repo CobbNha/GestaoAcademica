@@ -9,6 +9,7 @@ export type AuditModule =
   | 'students'
   | 'enrollments'
   | 'finance'
+  | 'grades'
 
 export type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
 

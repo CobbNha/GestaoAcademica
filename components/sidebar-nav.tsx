@@ -3,6 +3,7 @@
 import {
   BookOpen,
   CalendarDays,
+  ClipboardCheck,
   ClipboardList,
   CreditCard,
   GraduationCap,
@@ -33,6 +34,7 @@ export type NavIconName =
   | 'finance'
   | 'accounts'
   | 'fees'
+  | 'grades'
 
 export type NavItem = { href: string; label: string; icon: NavIconName }
 export type NavSection = { title: string; items: NavItem[] }
@@ -51,6 +53,7 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   finance: Wallet,
   accounts: CreditCard,
   fees: Receipt,
+  grades: ClipboardCheck,
 }
 
 type SidebarNavProps = {

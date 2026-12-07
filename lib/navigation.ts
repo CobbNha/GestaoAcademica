@@ -46,6 +46,13 @@ export function buildNavSections(current: CurrentUser): NavSection[] {
     })
   }
 
+  if (hasPermission(current, 'grades:read')) {
+    sections.push({
+      title: 'Avaliação',
+      items: [{ href: '/grades', label: 'Notas', icon: 'grades' }],
+    })
+  }
+
   const administration: NavItem[] = []
   if (hasPermission(current, 'users:read')) {
     administration.push({ href: '/users', label: 'Utilizadores', icon: 'users' })
