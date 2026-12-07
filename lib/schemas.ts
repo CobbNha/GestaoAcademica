@@ -200,3 +200,66 @@ export const signInSchema = z.object({
 })
 
 export const setupSchema = userSchema
+
+export const GENDERS = ['feminino', 'masculino', 'outro'] as const
+export const ID_DOCUMENT_TYPES = ['bi', 'passaporte', 'cedula', 'outro'] as const
+export const APPLICATION_STATUSES = [
+  'submitted',
+  'under_review',
+  'documents_incomplete',
+  'approved',
+  'rejected',
+] as const
+export const ENROLLMENT_STATUSES = [
+  'pending',
+  'active',
+  'suspended',
+  'cancelled',
+  'completed',
+] as const
+
+export type Gender = (typeof GENDERS)[number]
+export type IdDocumentType = (typeof ID_DOCUMENT_TYPES)[number]
+export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number]
+export type EnrollmentStatus = (typeof ENROLLMENT_STATUSES)[number]
+
+export const applicantSchema = z.object({
+  fullName: requiredText(160),
+  birthDate: requiredDate,
+  gender: enumValue(GENDERS, 'Sexo'),
+  phone: requiredText(30),
+  email: z
+    .string()
+    .trim()
+    .max(160, 'Máximo de 160 caracteres.')
+    .refine(
+      (value) => value === '' || z.email().safeParse(value).success,
+      'Email inválido.',
+    )
+    .transform((value) => value || undefined),
+  address: optionalText(300),
+  idDocumentType: enumValue(ID_DOCUMENT_TYPES, 'Tipo de documento'),
+  idDocumentNumber: requiredText(40),
+})
+
+export const applicationSchema = z.object({
+  academicYearId: requiredUuid,
+  courseId: requiredUuid,
+  regime: enumValue(COURSE_REGIMES, 'Regime'),
+  modality: enumValue(COURSE_MODALITIES, 'Modalidade'),
+})
+
+export const createApplicationSchema = applicantSchema.extend(applicationSchema.shape)
+
+export const applicationDecisionSchema = z.object({
+  status: enumValue(APPLICATION_STATUSES, 'Estado'),
+  decisionReason: optionalText(500),
+})
+
+export const enrollmentSchema = z.object({
+  curriculumVersionId: requiredUuid,
+  curriculumYear: requiredInt(1),
+  classId: optionalUuid,
+})
+
+export const enrollmentStatusSchema = enumValue(ENROLLMENT_STATUSES, 'Estado')

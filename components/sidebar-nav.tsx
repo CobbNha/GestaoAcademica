@@ -3,10 +3,13 @@
 import {
   BookOpen,
   CalendarDays,
+  ClipboardList,
   GraduationCap,
+  IdCard,
   LayoutDashboard,
   ShieldCheck,
   UserCog,
+  UserPlus,
   Users,
   type LucideIcon,
 } from 'lucide-react'
@@ -21,6 +24,9 @@ export type NavIconName =
   | 'classes'
   | 'users'
   | 'audit'
+  | 'admissions'
+  | 'students'
+  | 'enrollments'
 
 export type NavItem = { href: string; label: string; icon: NavIconName }
 export type NavSection = { title: string; items: NavItem[] }
@@ -33,6 +39,9 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   classes: Users,
   users: UserCog,
   audit: ShieldCheck,
+  admissions: UserPlus,
+  students: IdCard,
+  enrollments: ClipboardList,
 }
 
 type SidebarNavProps = {

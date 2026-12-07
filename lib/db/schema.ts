@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm'
 import {
   boolean,
   date,
@@ -7,6 +8,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core'
 
@@ -215,3 +217,82 @@ export const classes = pgTable('classes', {
   status: text('status').notNull().default('open'),
   ...timestamps,
 })
+
+export const applicants = pgTable('applicants', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  fullName: text('full_name').notNull(),
+  birthDate: date('birth_date', { mode: 'string' }).notNull(),
+  gender: text('gender').notNull(),
+  phone: text('phone').notNull(),
+  email: text('email'),
+  address: text('address'),
+  idDocumentType: text('id_document_type').notNull(),
+  idDocumentNumber: text('id_document_number').notNull(),
+  ...timestamps,
+})
+
+export const applications = pgTable('applications', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  applicantId: uuid('applicant_id')
+    .notNull()
+    .references(() => applicants.id, { onDelete: 'restrict' }),
+  academicYearId: uuid('academic_year_id')
+    .notNull()
+    .references(() => academicYears.id, { onDelete: 'restrict' }),
+  courseId: uuid('course_id')
+    .notNull()
+    .references(() => courses.id, { onDelete: 'restrict' }),
+  regime: text('regime').notNull(),
+  modality: text('modality').notNull(),
+  status: text('status').notNull().default('submitted'),
+  decisionReason: text('decision_reason'),
+  ...timestamps,
+})
+
+export const students = pgTable('students', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  studentCode: text('student_code').notNull().unique(),
+  applicantId: uuid('applicant_id')
+    .notNull()
+    .unique()
+    .references(() => applicants.id, { onDelete: 'restrict' }),
+  status: text('status').notNull().default('active'),
+  ...timestamps,
+})
+
+export const enrollments = pgTable(
+  'enrollments',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    enrollmentNumber: text('enrollment_number').notNull().unique(),
+    studentId: uuid('student_id')
+      .notNull()
+      .references(() => students.id, { onDelete: 'restrict' }),
+    applicationId: uuid('application_id').references(() => applications.id, {
+      onDelete: 'restrict',
+    }),
+    academicYearId: uuid('academic_year_id')
+      .notNull()
+      .references(() => academicYears.id, { onDelete: 'restrict' }),
+    courseId: uuid('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'restrict' }),
+    curriculumVersionId: uuid('curriculum_version_id')
+      .notNull()
+      .references(() => curriculumVersions.id, { onDelete: 'restrict' }),
+    curriculumYear: integer('curriculum_year').notNull(),
+    classId: uuid('class_id').references(() => classes.id, {
+      onDelete: 'restrict',
+    }),
+    enrolledOn: date('enrolled_on', { mode: 'string' })
+      .notNull()
+      .default(sql`current_date`),
+    status: text('status').notNull().default('active'),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex('enrollments_one_open_per_course_year')
+      .on(table.studentId, table.courseId, table.academicYearId)
+      .where(sql`status <> 'cancelled'`),
+  ],
+)

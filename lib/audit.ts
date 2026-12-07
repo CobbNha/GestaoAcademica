@@ -1,7 +1,13 @@
 import { db } from '@/lib/db'
 import { auditLogs } from '@/lib/db/schema'
 
-export type AuditModule = 'auth' | 'structure' | 'users'
+export type AuditModule =
+  | 'auth'
+  | 'structure'
+  | 'users'
+  | 'admissions'
+  | 'students'
+  | 'enrollments'
 
 export type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
 

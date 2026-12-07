@@ -5,8 +5,12 @@ import type {
   CourseModality,
   CourseRegime,
   CourseStatus,
+  ApplicationStatus,
   CurriculumStatus,
   DurationUnit,
+  EnrollmentStatus,
+  Gender,
+  IdDocumentType,
 } from '@/lib/schemas'
 
 export const ACADEMIC_YEAR_STATUS_LABELS: Record<AcademicYearStatus, string> = {
@@ -69,4 +73,38 @@ export const PERMISSION_LABELS: Record<string, string> = {
   'users:read': 'Consultar utilizadores',
   'users:write': 'Gerir utilizadores',
   'audit:read': 'Consultar auditoria',
+  'admissions:read': 'Consultar candidaturas e inscrições',
+  'admissions:write': 'Decidir candidaturas e inscrições',
+  'students:read': 'Consultar estudantes',
+  'enrollments:read': 'Consultar matrículas',
+  'enrollments:write': 'Efectuar e alterar matrículas',
+}
+
+export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
+  submitted: 'Submetida',
+  under_review: 'Em análise',
+  documents_incomplete: 'Documentação incompleta',
+  approved: 'Aprovada',
+  rejected: 'Rejeitada',
+}
+
+export const ENROLLMENT_STATUS_LABELS: Record<EnrollmentStatus, string> = {
+  pending: 'Pendente',
+  active: 'Activa',
+  suspended: 'Suspensa',
+  cancelled: 'Cancelada',
+  completed: 'Concluída',
+}
+
+export const GENDER_LABELS: Record<Gender, string> = {
+  feminino: 'Feminino',
+  masculino: 'Masculino',
+  outro: 'Outro',
+}
+
+export const ID_DOCUMENT_TYPE_LABELS: Record<IdDocumentType, string> = {
+  bi: 'Bilhete de identidade',
+  passaporte: 'Passaporte',
+  cedula: 'Cédula pessoal',
+  outro: 'Outro',
 }

@@ -13,6 +13,11 @@ export type PermissionKey =
   | 'users:read'
   | 'users:write'
   | 'audit:read'
+  | 'admissions:read'
+  | 'admissions:write'
+  | 'students:read'
+  | 'enrollments:read'
+  | 'enrollments:write'
 
 export type CurrentUser = {
   id: string

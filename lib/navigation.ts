@@ -21,6 +21,20 @@ export function buildNavSections(current: CurrentUser): NavSection[] {
     })
   }
 
+  const academicRecords: NavItem[] = []
+  if (hasPermission(current, 'admissions:read')) {
+    academicRecords.push({ href: '/admissions', label: 'Candidaturas', icon: 'admissions' })
+  }
+  if (hasPermission(current, 'students:read')) {
+    academicRecords.push({ href: '/students', label: 'Estudantes', icon: 'students' })
+  }
+  if (hasPermission(current, 'enrollments:read')) {
+    academicRecords.push({ href: '/enrollments', label: 'Matrículas', icon: 'enrollments' })
+  }
+  if (academicRecords.length > 0) {
+    sections.push({ title: 'Admissões e matrículas', items: academicRecords })
+  }
+
   const administration: NavItem[] = []
   if (hasPermission(current, 'users:read')) {
     administration.push({ href: '/users', label: 'Utilizadores', icon: 'users' })
