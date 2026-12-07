@@ -12,8 +12,8 @@ import {
   grades,
 } from '@/lib/db/schema'
 import { DomainError } from '@/lib/errors'
-import { parseGradeEntries } from '@/lib/grades'
-import { requirePermission } from '@/lib/rbac'
+import { getAssignedSubjectIds, parseGradeEntries } from '@/lib/grades'
+import { hasPermission, requirePermission } from '@/lib/rbac'
 
 export async function saveGradesAction(
   enrollmentId: string,
@@ -47,9 +47,18 @@ export async function saveGradesAction(
           ),
         )
       const allowedSubjects = new Set(yearSubjects.map((subject) => subject.id))
+
+      const canManageAll = hasPermission(actor, 'grades:manage')
+      const assignedSubjects = canManageAll
+        ? null
+        : await getAssignedSubjectIds(tx, enrollment.classId, actor.id)
+
       for (const entry of entries) {
         if (!allowedSubjects.has(entry.curriculumSubjectId)) {
           throw new DomainError('Uma das disciplinas não pertence ao ano curricular desta matrícula.')
+        }
+        if (assignedSubjects && !assignedSubjects.has(entry.curriculumSubjectId)) {
+          throw new DomainError('Não tem atribuída esta disciplina na turma da matrícula.')
         }
       }
 

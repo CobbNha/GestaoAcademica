@@ -16,7 +16,7 @@ type CertificatePageProps = {
 export default async function CertificatePage({ params }: CertificatePageProps) {
   const { id } = await params
   const current = await getCurrentUser()
-  if (!current || !hasPermission(current, 'grades:read')) {
+  if (!current || !hasPermission(current, 'grades:manage')) {
     return <EmptyState>Não tem acesso a esta área.</EmptyState>
   }
 

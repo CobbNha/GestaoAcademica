@@ -317,3 +317,7 @@ export const paymentSchema = z
 export const paymentCancellationSchema = z.object({
   reason: requiredText(300),
 })
+
+export const teacherAssignmentSchema = z.object({
+  userId: optionalText(64),
+})

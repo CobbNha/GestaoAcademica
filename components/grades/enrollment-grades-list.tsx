@@ -12,8 +12,12 @@ import { ENROLLMENT_STATUS_LABELS } from '@/lib/labels'
 import { getEnrollments } from '@/lib/queries-admissions'
 import type { EnrollmentStatus } from '@/lib/schemas'
 
-export async function EnrollmentGradesList() {
-  const rows = (await getEnrollments()).filter((row) => row.status !== 'cancelled')
+export async function EnrollmentGradesList({ classIds }: { classIds: string[] | null }) {
+  const rows = (await getEnrollments()).filter(
+    (row) =>
+      row.status !== 'cancelled' &&
+      (classIds === null || (row.classId !== null && classIds.includes(row.classId))),
+  )
 
   if (rows.length === 0) {
     return <EmptyState>Ainda não existem matrículas activas para registar notas.</EmptyState>

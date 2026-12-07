@@ -84,6 +84,7 @@ export const PERMISSION_LABELS: Record<string, string> = {
   'finance:write': 'Registar pagamentos e definir preços',
   'grades:read': 'Consultar notas e certidões de notas',
   'grades:write': 'Registar notas das disciplinas',
+  'grades:manage': 'Registar notas de qualquer matrícula',
 }
 
 export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {

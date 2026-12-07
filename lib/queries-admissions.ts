@@ -96,6 +96,7 @@ export function getEnrollments() {
       courseCode: courses.code,
       academicYearCode: academicYears.code,
       versionCode: curriculumVersions.versionCode,
+      classId: enrollments.classId,
       classCode: classes.code,
     })
     .from(enrollments)

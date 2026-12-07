@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { deleteClassAction, setClassStatusAction, updateClassAction } from '@/app/actions/classes'
 import { ClassForm } from '@/components/classes/class-form'
 import {
@@ -84,6 +85,9 @@ function ClassRows({
             {row.code}
             {row.name ? ` · ${row.name}` : ''}
           </p>
+          <Link href={`/classes/${row.id}`} className="mt-1 inline-block text-xs font-medium text-primary hover:underline">
+            Docentes e pauta
+          </Link>
         </td>
         <td className={tableCellClass}>{row.academicYearCode}</td>
         <td className={tableCellClass}>

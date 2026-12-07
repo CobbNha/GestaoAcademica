@@ -6,7 +6,8 @@ import { GradeCertificate } from '@/components/grades/grade-certificate'
 import { GradeSheetForm } from '@/components/grades/grade-sheet-form'
 import { PageHeader } from '@/components/page-header'
 import { EmptyState, SectionCard } from '@/components/section-card'
-import { getEnrollmentSheet } from '@/lib/grades'
+import { db } from '@/lib/db'
+import { getAssignedSubjectIds, getEnrollmentSheet } from '@/lib/grades'
 import { getCurrentUser, hasPermission } from '@/lib/rbac'
 
 export const metadata: Metadata = { title: 'Notas da matrícula' }
@@ -25,7 +26,19 @@ export default async function GradeSheetPage({ params }: GradeSheetPageProps) {
   const sheet = await getEnrollmentSheet(id)
   if (!sheet) notFound()
 
-  const { enrollment, subjects, blocked } = sheet
+  const { enrollment, blocked } = sheet
+  const canManageAll = hasPermission(current, 'grades:manage')
+  const assignedSubjects = canManageAll
+    ? null
+    : await db.transaction((tx) => getAssignedSubjectIds(tx, enrollment.classId, current.id))
+
+  if (assignedSubjects && assignedSubjects.size === 0) {
+    return <EmptyState>Não tem disciplinas atribuídas a esta matrícula.</EmptyState>
+  }
+
+  const visibleSubjects = assignedSubjects
+    ? sheet.subjects.filter((subject) => assignedSubjects.has(subject.curriculumSubjectId))
+    : sheet.subjects
   const canWrite = hasPermission(current, 'grades:write')
   const canViewAccount = hasPermission(current, 'finance:read')
 
@@ -41,7 +54,7 @@ export default async function GradeSheetPage({ params }: GradeSheetPageProps) {
         description={`${enrollment.enrollmentNumber} · ${enrollment.courseCode} · ${enrollment.academicYearCode} · ${enrollment.curriculumYear}.º ano`}
       />
 
-      {blocked ? (
+      {canManageAll && blocked ? (
         <div role="status" className="mb-6 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-foreground">
           <p className="font-medium">Conta em atraso</p>
           <p className="mt-1">
@@ -55,23 +68,23 @@ export default async function GradeSheetPage({ params }: GradeSheetPageProps) {
         </div>
       ) : null}
 
-      {subjects.length === 0 ? (
-        <EmptyState>
-          O plano curricular não tem disciplinas definidas para o {enrollment.curriculumYear}.º ano.
-        </EmptyState>
+      {visibleSubjects.length === 0 ? (
+        <EmptyState>O plano curricular não tem disciplinas definidas para o {enrollment.curriculumYear}.º ano.</EmptyState>
       ) : canWrite ? (
         <SectionCard title="Notas das disciplinas" description="Valores entre 0 e 20, com uma casa decimal. Só são alterados os campos preenchidos.">
-          <GradeSheetForm action={saveGradesAction.bind(null, id)} subjects={subjects} />
+          <GradeSheetForm action={saveGradesAction.bind(null, id)} subjects={visibleSubjects} />
         </SectionCard>
       ) : (
-        <GradeCertificate sheet={sheet} />
+        <GradeCertificate sheet={{ ...sheet, subjects: visibleSubjects }} />
       )}
 
-      <div className="mt-6">
-        <Link href={`/grades/${id}/transcript`} className="text-sm font-medium text-primary hover:underline">
-          Ver certidão de notas
-        </Link>
-      </div>
+      {canManageAll ? (
+        <div className="mt-6">
+          <Link href={`/grades/${id}/transcript`} className="text-sm font-medium text-primary hover:underline">
+            Ver certidão de notas
+          </Link>
+        </div>
+      ) : null}
     </>
   )
 }

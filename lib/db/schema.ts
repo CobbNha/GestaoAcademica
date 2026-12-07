@@ -376,6 +376,29 @@ export const grades = pgTable(
   ],
 )
 
+export const subjectAssignments = pgTable(
+  'subject_assignments',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    classId: uuid('class_id')
+      .notNull()
+      .references(() => classes.id, { onDelete: 'restrict' }),
+    curriculumSubjectId: uuid('curriculum_subject_id')
+      .notNull()
+      .references(() => curriculumSubjects.id, { onDelete: 'restrict' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'restrict' }),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex('subject_assignments_class_subject_unique').on(
+      table.classId,
+      table.curriculumSubjectId,
+    ),
+  ],
+)
+
 export const paymentAllocations = pgTable('payment_allocations', {
   id: uuid('id').primaryKey().defaultRandom(),
   paymentId: uuid('payment_id')
