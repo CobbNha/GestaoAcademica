@@ -37,7 +37,15 @@ export default async function ClassPautaPage({ params }: ClassPautaPageProps) {
         <Link href="/grades" className="text-sm font-medium text-primary hover:underline">
           ← Voltar às notas
         </Link>
-        <PrintButton />
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href={`/api/pautas/${id}`}
+            className="inline-flex items-center rounded-md border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            Descarregar PDF
+          </a>
+          <PrintButton />
+        </div>
       </div>
       <PageHeader
         title={`Pauta · Turma ${context.code}`}
