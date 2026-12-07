@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import type { ReactNode } from 'react'
 
 export function AuthShell({
@@ -13,9 +14,16 @@ export function AuthShell({
     <main className="grid min-h-dvh bg-background md:grid-cols-2">
       <section className="flex flex-col justify-between gap-10 bg-sidebar px-8 py-10 text-sidebar-foreground md:px-12">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-widest text-sidebar-foreground/70">
-            ISPOTEC
-          </p>
+          <div className="inline-block rounded-md bg-card p-3">
+            <Image
+              src="/images/ispoteclogo.png"
+              alt="Logótipo do ISPOTEC"
+              width={144}
+              height={150}
+              priority
+              className="h-auto w-28"
+            />
+          </div>
           <h2 className="mt-6 max-w-md text-3xl font-semibold tracking-tight text-sidebar-accent-foreground text-balance">
             Gestão académica, financeira e pedagógica num único sistema.
           </h2>

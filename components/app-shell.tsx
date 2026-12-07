@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import type { ReactNode } from 'react'
 import { signOutAction } from '@/app/actions/session'
 import { secondaryButtonClass } from '@/components/form-styles'
@@ -21,10 +22,17 @@ export function AppShell({ userName, roleLabels, sections, children }: AppShellP
       </a>
 
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 overflow-y-auto bg-sidebar px-4 py-6 text-sidebar-foreground md:flex">
-        <div className="px-3">
-          <p className="text-lg font-semibold tracking-tight text-sidebar-accent-foreground">
-            ISPOTEC
-          </p>
+        <div className="flex flex-col gap-3 px-3">
+          <div className="w-fit rounded-md bg-card p-3">
+            <Image
+              src="/images/ispoteclogo.png"
+              alt="Logótipo do ISPOTEC"
+              width={144}
+              height={150}
+              priority
+              className="h-auto w-28"
+            />
+          </div>
           <p className="text-xs text-sidebar-foreground/70">Gestão Académica</p>
         </div>
         <SidebarNav sections={sections} variant="sidebar" />
@@ -33,7 +41,13 @@ export function AppShell({ userName, roleLabels, sections, children }: AppShellP
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-10 grid gap-3 border-b border-border bg-card px-4 py-3 md:px-8">
           <div className="flex items-center justify-between gap-4">
-            <p className="text-sm font-semibold text-foreground md:hidden">ISPOTEC</p>
+            <Image
+              src="/images/ispoteclogo.png"
+              alt="Logótipo do ISPOTEC"
+              width={144}
+              height={150}
+              className="h-9 w-auto md:hidden"
+            />
             <p className="hidden text-sm text-muted-foreground md:block">
               Sistema integrado de gestão académica
             </p>
