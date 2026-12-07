@@ -1,0 +1,217 @@
+import {
+  boolean,
+  date,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core'
+
+// Better Auth tables keep its camelCase column names.
+export const user = pgTable('user', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  email: text('email').notNull().unique(),
+  emailVerified: boolean('emailVerified').notNull().default(false),
+  image: text('image'),
+  active: boolean('active').notNull().default(true),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+
+export const session = pgTable('session', {
+  id: text('id').primaryKey(),
+  expiresAt: timestamp('expiresAt').notNull(),
+  token: text('token').notNull().unique(),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+  ipAddress: text('ipAddress'),
+  userAgent: text('userAgent'),
+  userId: text('userId')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+})
+
+export const account = pgTable('account', {
+  id: text('id').primaryKey(),
+  accountId: text('accountId').notNull(),
+  providerId: text('providerId').notNull(),
+  userId: text('userId')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  accessToken: text('accessToken'),
+  refreshToken: text('refreshToken'),
+  idToken: text('idToken'),
+  accessTokenExpiresAt: timestamp('accessTokenExpiresAt'),
+  refreshTokenExpiresAt: timestamp('refreshTokenExpiresAt'),
+  scope: text('scope'),
+  password: text('password'),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+
+export const verification = pgTable('verification', {
+  id: text('id').primaryKey(),
+  identifier: text('identifier').notNull(),
+  value: text('value').notNull(),
+  expiresAt: timestamp('expiresAt').notNull(),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+
+const createdAt = { createdAt: timestamp('created_at').notNull().defaultNow() }
+const timestamps = {
+  ...createdAt,
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+}
+
+export const academicYears = pgTable('academic_years', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  code: text('code').notNull().unique(),
+  name: text('name').notNull(),
+  startDate: date('start_date', { mode: 'string' }).notNull(),
+  endDate: date('end_date', { mode: 'string' }).notNull(),
+  enrollmentStart: date('enrollment_start', { mode: 'string' }),
+  enrollmentEnd: date('enrollment_end', { mode: 'string' }),
+  status: text('status').notNull().default('planned'),
+  ...timestamps,
+})
+
+export const courses = pgTable('courses', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  code: text('code').notNull().unique(),
+  name: text('name').notNull(),
+  description: text('description'),
+  level: text('level').notNull(),
+  area: text('area'),
+  degree: text('degree'),
+  duration: integer('duration').notNull(),
+  durationUnit: text('duration_unit').notNull(),
+  modality: text('modality').notNull(),
+  regime: text('regime').notNull(),
+  vacancies: integer('vacancies'),
+  status: text('status').notNull().default('active'),
+  ...timestamps,
+})
+
+export const subjects = pgTable('subjects', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  code: text('code').notNull().unique(),
+  name: text('name').notNull(),
+  description: text('description'),
+  workloadHours: integer('workload_hours').notNull(),
+  credits: integer('credits'),
+  ...timestamps,
+})
+
+export const roles = pgTable('roles', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  key: text('key').notNull().unique(),
+  name: text('name').notNull(),
+  description: text('description'),
+  isSystem: boolean('is_system').notNull().default(false),
+  ...timestamps,
+})
+
+export const permissions = pgTable('permissions', {
+  key: text('key').primaryKey(),
+  module: text('module').notNull(),
+  description: text('description').notNull(),
+})
+
+export const rolePermissions = pgTable(
+  'role_permissions',
+  {
+    roleId: uuid('role_id')
+      .notNull()
+      .references(() => roles.id, { onDelete: 'cascade' }),
+    permissionKey: text('permission_key')
+      .notNull()
+      .references(() => permissions.key, { onDelete: 'cascade' }),
+  },
+  (table) => [primaryKey({ columns: [table.roleId, table.permissionKey] })],
+)
+
+export const userRoles = pgTable(
+  'user_roles',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    roleId: uuid('role_id')
+      .notNull()
+      .references(() => roles.id, { onDelete: 'cascade' }),
+    ...createdAt,
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.roleId] })],
+)
+
+export const auditLogs = pgTable('audit_logs', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  actorUserId: text('actor_user_id'),
+  actorEmail: text('actor_email'),
+  action: text('action').notNull(),
+  module: text('module').notNull(),
+  entityType: text('entity_type').notNull(),
+  entityId: text('entity_id'),
+  beforeData: jsonb('before_data'),
+  afterData: jsonb('after_data'),
+  reason: text('reason'),
+  ...createdAt,
+})
+
+export const curriculumVersions = pgTable('curriculum_versions', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  courseId: uuid('course_id')
+    .notNull()
+    .references(() => courses.id, { onDelete: 'restrict' }),
+  versionCode: text('version_code').notNull(),
+  name: text('name').notNull(),
+  startAcademicYearId: uuid('start_academic_year_id').references(
+    () => academicYears.id,
+    { onDelete: 'restrict' },
+  ),
+  status: text('status').notNull().default('draft'),
+  ...timestamps,
+})
+
+export const curriculumSemesters = pgTable('curriculum_semesters', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  curriculumVersionId: uuid('curriculum_version_id')
+    .notNull()
+    .references(() => curriculumVersions.id, { onDelete: 'cascade' }),
+  yearNumber: integer('year_number').notNull(),
+  semesterNumber: integer('semester_number').notNull(),
+  name: text('name').notNull(),
+  ...createdAt,
+})
+
+export const curriculumSubjects = pgTable('curriculum_subjects', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  curriculumSemesterId: uuid('curriculum_semester_id')
+    .notNull()
+    .references(() => curriculumSemesters.id, { onDelete: 'cascade' }),
+  subjectId: uuid('subject_id')
+    .notNull()
+    .references(() => subjects.id, { onDelete: 'restrict' }),
+  isMandatory: boolean('is_mandatory').notNull().default(true),
+  ...createdAt,
+})
+
+export const classes = pgTable('classes', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  academicYearId: uuid('academic_year_id')
+    .notNull()
+    .references(() => academicYears.id, { onDelete: 'restrict' }),
+  curriculumSemesterId: uuid('curriculum_semester_id')
+    .notNull()
+    .references(() => curriculumSemesters.id, { onDelete: 'restrict' }),
+  code: text('code').notNull(),
+  name: text('name'),
+  capacity: integer('capacity'),
+  status: text('status').notNull().default('open'),
+  ...timestamps,
+})
