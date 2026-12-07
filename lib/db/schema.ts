@@ -296,3 +296,71 @@ export const enrollments = pgTable(
       .where(sql`status <> 'cancelled'`),
   ],
 )
+
+export const feeSchedules = pgTable('fee_schedules', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  academicYearId: uuid('academic_year_id')
+    .notNull()
+    .references(() => academicYears.id, { onDelete: 'restrict' }),
+  courseId: uuid('course_id')
+    .notNull()
+    .references(() => courses.id, { onDelete: 'restrict' }),
+  kind: text('kind').notNull(),
+  name: text('name').notNull(),
+  amountCents: integer('amount_cents').notNull(),
+  installments: integer('installments').notNull().default(1),
+  firstDueOn: date('first_due_on', { mode: 'string' }),
+  ...timestamps,
+})
+
+export const charges = pgTable('charges', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  applicantId: uuid('applicant_id')
+    .notNull()
+    .references(() => applicants.id, { onDelete: 'restrict' }),
+  applicationId: uuid('application_id').references(() => applications.id, {
+    onDelete: 'restrict',
+  }),
+  enrollmentId: uuid('enrollment_id').references(() => enrollments.id, {
+    onDelete: 'restrict',
+  }),
+  feeScheduleId: uuid('fee_schedule_id').references(() => feeSchedules.id, {
+    onDelete: 'restrict',
+  }),
+  kind: text('kind').notNull(),
+  description: text('description').notNull(),
+  amountCents: integer('amount_cents').notNull(),
+  dueOn: date('due_on', { mode: 'string' }).notNull(),
+  status: text('status').notNull().default('open'),
+  ...timestamps,
+})
+
+export const payments = pgTable('payments', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  receiptNumber: text('receipt_number').notNull().unique(),
+  applicantId: uuid('applicant_id')
+    .notNull()
+    .references(() => applicants.id, { onDelete: 'restrict' }),
+  amountCents: integer('amount_cents').notNull(),
+  method: text('method').notNull(),
+  reference: text('reference'),
+  paidOn: date('paid_on', { mode: 'string' })
+    .notNull()
+    .default(sql`current_date`),
+  status: text('status').notNull().default('valid'),
+  cancelledReason: text('cancelled_reason'),
+  receivedBy: text('received_by'),
+  ...timestamps,
+})
+
+export const paymentAllocations = pgTable('payment_allocations', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  paymentId: uuid('payment_id')
+    .notNull()
+    .references(() => payments.id, { onDelete: 'restrict' }),
+  chargeId: uuid('charge_id')
+    .notNull()
+    .references(() => charges.id, { onDelete: 'restrict' }),
+  amountCents: integer('amount_cents').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})

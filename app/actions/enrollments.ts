@@ -15,6 +15,7 @@ import {
   students,
 } from '@/lib/db/schema'
 import { DomainError } from '@/lib/errors'
+import { createEnrollmentCharges } from '@/lib/finance'
 import { requirePermission } from '@/lib/rbac'
 import { enrollmentSchema, enrollmentStatusSchema, type EnrollmentStatus } from '@/lib/schemas'
 
@@ -153,6 +154,13 @@ export async function enrollApplicationAction(
           status: 'active',
         })
         .returning()
+
+      await createEnrollmentCharges(tx, {
+        applicantId: application.applicantId,
+        enrollmentId: enrollment.id,
+        academicYearId: application.academicYearId,
+        courseId: application.courseId,
+      })
 
       await recordAudit(tx, {
         actor,

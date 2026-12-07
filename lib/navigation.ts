@@ -35,6 +35,17 @@ export function buildNavSections(current: CurrentUser): NavSection[] {
     sections.push({ title: 'Admissões e matrículas', items: academicRecords })
   }
 
+  if (hasPermission(current, 'finance:read')) {
+    sections.push({
+      title: 'Financeiro',
+      items: [
+        { href: '/finance', label: 'Painel financeiro', icon: 'finance' },
+        { href: '/finance/accounts', label: 'Contas de estudantes', icon: 'accounts' },
+        { href: '/finance/fees', label: 'Tabela de preços', icon: 'fees' },
+      ],
+    })
+  }
+
   const administration: NavItem[] = []
   if (hasPermission(current, 'users:read')) {
     administration.push({ href: '/users', label: 'Utilizadores', icon: 'users' })

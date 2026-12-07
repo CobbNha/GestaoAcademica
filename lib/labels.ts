@@ -9,8 +9,10 @@ import type {
   CurriculumStatus,
   DurationUnit,
   EnrollmentStatus,
+  FeeKind,
   Gender,
   IdDocumentType,
+  PaymentMethod,
 } from '@/lib/schemas'
 
 export const ACADEMIC_YEAR_STATUS_LABELS: Record<AcademicYearStatus, string> = {
@@ -78,6 +80,8 @@ export const PERMISSION_LABELS: Record<string, string> = {
   'students:read': 'Consultar estudantes',
   'enrollments:read': 'Consultar matrículas',
   'enrollments:write': 'Efectuar e alterar matrículas',
+  'finance:read': 'Consultar contas e tabela de preços',
+  'finance:write': 'Registar pagamentos e definir preços',
 }
 
 export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
@@ -99,6 +103,21 @@ export const ENROLLMENT_STATUS_LABELS: Record<EnrollmentStatus, string> = {
 export const GENDER_LABELS: Record<Gender, string> = {
   feminino: 'Feminino',
   masculino: 'Masculino',
+  outro: 'Outro',
+}
+
+export const FEE_KIND_LABELS: Record<FeeKind, string> = {
+  application: 'Taxa de candidatura',
+  enrollment: 'Taxa de matrícula',
+  tuition: 'Propina',
+  other: 'Outra cobrança',
+}
+
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  numerario: 'Numerário',
+  transferencia: 'Transferência bancária',
+  multicaixa: 'Multicaixa',
+  pos: 'POS',
   outro: 'Outro',
 }
 

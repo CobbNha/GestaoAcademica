@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { toCents } from '@/lib/money'
 
 export const ACADEMIC_YEAR_STATUSES = ['planned', 'active', 'closed'] as const
 export const COURSE_LEVELS = [
@@ -263,3 +264,56 @@ export const enrollmentSchema = z.object({
 })
 
 export const enrollmentStatusSchema = enumValue(ENROLLMENT_STATUSES, 'Estado')
+
+export const FEE_KINDS = ['application', 'enrollment', 'tuition', 'other'] as const
+export const PAYMENT_METHODS = [
+  'numerario',
+  'transferencia',
+  'multicaixa',
+  'pos',
+  'outro',
+] as const
+
+export type FeeKind = (typeof FEE_KINDS)[number]
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number]
+
+const moneyAmount = z
+  .string()
+  .trim()
+  .regex(/^\d+([.,]\d{1,2})?$/, 'Valor inválido. Use o formato 1500 ou 1500,50.')
+  .transform((value) => toCents(value))
+  .pipe(z.number().int().min(1, 'O valor deve ser superior a zero.'))
+
+export const feeScheduleSchema = z
+  .object({
+    academicYearId: requiredUuid,
+    courseId: requiredUuid,
+    kind: enumValue(FEE_KINDS, 'Tipo de cobrança'),
+    name: requiredText(120),
+    amountCents: moneyAmount,
+    installments: requiredInt(1),
+    firstDueOn: optionalDate,
+  })
+  .refine((value) => value.kind !== 'tuition' || value.firstDueOn !== undefined, {
+    message: 'Indique a data da primeira prestação.',
+    path: ['firstDueOn'],
+  })
+  .refine((value) => value.kind === 'tuition' || value.installments === 1, {
+    message: 'Só as propinas podem ter várias prestações.',
+    path: ['installments'],
+  })
+
+export const paymentSchema = z
+  .object({
+    amountCents: moneyAmount,
+    method: enumValue(PAYMENT_METHODS, 'Meio de pagamento'),
+    reference: optionalText(80),
+  })
+  .refine((value) => value.method === 'numerario' || value.reference !== undefined, {
+    message: 'Indique a referência da transacção.',
+    path: ['reference'],
+  })
+
+export const paymentCancellationSchema = z.object({
+  reason: requiredText(300),
+})

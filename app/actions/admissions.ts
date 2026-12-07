@@ -7,6 +7,7 @@ import { recordAudit } from '@/lib/audit'
 import { db } from '@/lib/db'
 import { applicants, applications, courses } from '@/lib/db/schema'
 import { DomainError } from '@/lib/errors'
+import { createApplicationCharges } from '@/lib/finance'
 import { requirePermission } from '@/lib/rbac'
 import { applicationDecisionSchema, createApplicationSchema } from '@/lib/schemas'
 
@@ -75,6 +76,13 @@ export async function createApplicationAction(
           status: 'submitted',
         })
         .returning()
+
+      await createApplicationCharges(tx, {
+        applicantId: applicant.id,
+        applicationId: application.id,
+        academicYearId,
+        courseId,
+      })
 
       await recordAudit(tx, {
         actor,

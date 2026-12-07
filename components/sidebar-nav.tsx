@@ -4,13 +4,16 @@ import {
   BookOpen,
   CalendarDays,
   ClipboardList,
+  CreditCard,
   GraduationCap,
   IdCard,
   LayoutDashboard,
   ShieldCheck,
   UserCog,
   UserPlus,
+  Receipt,
   Users,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react'
 import Link from 'next/link'
@@ -27,6 +30,9 @@ export type NavIconName =
   | 'admissions'
   | 'students'
   | 'enrollments'
+  | 'finance'
+  | 'accounts'
+  | 'fees'
 
 export type NavItem = { href: string; label: string; icon: NavIconName }
 export type NavSection = { title: string; items: NavItem[] }
@@ -42,6 +48,9 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   admissions: UserPlus,
   students: IdCard,
   enrollments: ClipboardList,
+  finance: Wallet,
+  accounts: CreditCard,
+  fees: Receipt,
 }
 
 type SidebarNavProps = {
